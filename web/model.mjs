@@ -17,7 +17,7 @@ export function deliveryLabel(date,target) {
   return date<=target?'Expected by your target':'Expected after your target';
 }
 export function rankedQuotes(quotes,target) {
-  return [...quotes].sort((a,b)=>a.total-b.total).map(q=>({...q,deliveryLabel:deliveryLabel(q.expectedDeliveryDate,target),meetsTarget:q.expectedDeliveryDate&&target?q.expectedDeliveryDate<=target:null}));
+  return [...quotes].sort((a,b)=>(a.total??Infinity)-(b.total??Infinity)).map(q=>({...q,deliveryLabel:deliveryLabel(q.expectedDeliveryDate,target),meetsTarget:q.expectedDeliveryDate&&target?q.expectedDeliveryDate<=target:null}));
 }
 export function comparison(a,b) {
   return a.map(x=>{const y=b.find(v=>v.code===x.code);return y?{name:x.name,a:x.total,b:y.total,saving:Math.round((x.total-y.total)*100)/100}:null;}).filter(Boolean);
@@ -32,4 +32,31 @@ export function officeMap(office) {
   if(!office.coordinates)return null;
   const {latitude:lat,longitude:lon}=office.coordinates;
   return 'https://www.openstreetmap.org/export/embed.html?'+new URLSearchParams({bbox:[lon-.018,lat-.012,lon+.018,lat+.012].join(','),layer:'mapnik',marker:lat+','+lon});
+}
+
+// Compare civil dates as calendar days. Daylight saving and the visitor's
+// offset cannot change the gap between two dates printed on a quote.
+export function christmasEve(today) {
+  const year = Number(today.slice(0, 4));
+  return (year + Number(today > year + '-12-24')) + '-12-24';
+}
+
+export function margin(date, target) {
+  if (!date || !target) return '';
+  const gap = (Date.parse(target) - Date.parse(date)) / 86400000;
+  if (!gap) return 'On the target date';
+  return Math.abs(gap) + ' calendar day' + (Math.abs(gap) === 1 ? '' : 's') +
+    (gap > 0 ? ' early' : ' late');
+}
+
+export function arrivalSummary(quotes, target) {
+  const ranked = rankedQuotes(quotes, target);
+  const onTime = ranked.filter(q => q.meetsTarget === true);
+  const late = ranked.filter(q => q.meetsTarget === false);
+  return {
+    onTime: onTime.length,
+    late: late.length,
+    unknown: ranked.length - onTime.length - late.length,
+    cheapest: onTime.find(q => Number.isFinite(q.total))
+  };
 }

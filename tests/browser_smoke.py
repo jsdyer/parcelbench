@@ -36,5 +36,45 @@ with tempfile.TemporaryDirectory() as temp:
    page.get_by_text('No parcels saved.').wait_for()
    assert page.locator('#events').is_hidden()
    assert not errors,errors
+   holiday=browser.new_page(viewport={'width':320,'height':800},timezone_id='America/Vancouver')
+   holiday.clock.set_fixed_time('2026-12-05T03:00:00Z')
+   calls=[]
+   def holiday_quote(r):
+    calls.append(r.request.url)
+    base={'base':12,'taxes':{},'adjustments':[],'options':[],'cubedWeight':None,'expectedTransitTime':None,'guaranteedDelivery':False}
+    rows=[dict(base,code=name,name=name,total=cost,expectedDeliveryDate=date)
+          for name,cost,date in [('Early',35,'2026-12-23'),('Exact',25,'2026-12-24'),('Later',18,'2026-12-28'),('Unknown',15,None)]]
+    r.fulfill(json={'fetched_at':'2026-12-05T03:00:00Z','data':{'quotes':rows}},headers={'Access-Control-Allow-Origin':'*'})
+   holiday.route('**/api/parcelbench/rates?*',holiday_quote)
+   url=f'http://127.0.0.1:{server.server_port}/parcelbench/'
+   holiday.goto(url+'#christmas')
+   holiday.locator('#example').click()
+   assert holiday.locator('#mailingDate').input_value()=='2026-12-04'
+   assert holiday.locator('#targetDate').input_value()=='2026-12-24'
+   holiday.locator('#holiday-guide summary').click()
+   assert 'December 2026' in holiday.locator('#send-by').inner_text()
+   assert holiday.evaluate('document.documentElement.scrollWidth <= innerWidth')
+   holiday.locator('#quote').click()
+   first=holiday.locator('.arrival').first
+   first.wait_for()
+   assert '2 of 4' in first.inner_text() and 'Exact' in first.inner_text() and '1 without a date' in first.inner_text()
+   holiday.locator('#targetDate').fill('2026-12-23')
+   assert '1 of 4' in first.inner_text() and 'Early' in first.inner_text()
+   assert len(calls)==2 and all('target' not in url.lower() for url in calls)
+   holiday.locator('#use-eve').click()
+   assert '2 of 4' in first.inner_text()
+   holiday.clock.set_fixed_time('2026-12-25T18:00:00Z')
+   holiday.reload()
+   holiday.locator('#example').click()
+   assert holiday.locator('#targetDate').input_value()=='2027-12-24'
+   assert not holiday.locator('#send-by table').count()
+   holiday.clock.set_fixed_time('2027-07-12T18:00:00Z')
+   holiday.goto(url+'?fresh')
+   holiday.locator('#example').click()
+   assert holiday.locator('#christmas').is_hidden()
+   assert not holiday.locator('#targetDate').input_value()
+   holiday.locator('#holiday-link').click()
+   holiday.locator('#christmas').wait_for()
+   assert holiday.locator('#targetDate').input_value()=='2027-12-24'
    browser.close()
  finally:server.shutdown()

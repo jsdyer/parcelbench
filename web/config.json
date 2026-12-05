@@ -32,5 +32,41 @@
       "height": 30
     }
   ],
-  "inlineTracking": false
+  "inlineTracking": false,
+  "holidayGuide": {
+    "year": 2026,
+    "edition": "October 2026",
+    "zones": [
+      "Local",
+      "Regional",
+      "National"
+    ],
+    "sendByDecember": {
+      "Regular Parcel": [
+        21,
+        16,
+        10
+      ],
+      "Expedited Parcel or flat rate box": [
+        22,
+        18,
+        14
+      ],
+      "Xpresspost": [
+        23,
+        22,
+        22
+      ],
+      "Priority": [
+        23,
+        23,
+        23
+      ],
+      "Cards": [
+        22,
+        21,
+        18
+      ]
+    }
+  }
 }

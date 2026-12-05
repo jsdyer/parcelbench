@@ -1,7 +1,7 @@
 {
   "id": "parcelbench",
   "title": "Canada Post Shipping Calculator & Parcel Tracker",
-  "description": "Compare parcel prices and delivery dates, find a post office, and organize your Canada Post tracking numbers on this device.",
+  "description": "Compare Canada Post parcel prices and expected arrival dates against Christmas Eve or any deadline. Find post offices and save tracking numbers on this device.",
   "category": "money",
   "tags": [
     "Canada Post",
@@ -9,7 +9,10 @@
     "parcel",
     "post office",
     "delivery",
-    "postal code"
+    "postal code",
+    "Christmas",
+    "holiday shipping",
+    "delivery date"
   ],
   "icon": "package-search",
   "url": "/parcelbench/",

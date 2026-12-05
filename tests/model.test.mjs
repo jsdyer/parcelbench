@@ -7,3 +7,23 @@ test('hours retain Sunday numbering and open-ended periods',()=>{assert.match(ho
 test('additional configured preset needs no application edits',async()=>{const {readFile}=await import('node:fs/promises');const c=JSON.parse(await readFile(new URL('../web/config.json',import.meta.url)));const next={label:'Long parcel',length:120,width:20,height:10};c.presets.push(next);assert.equal(quoteParams({...input,...next}).length,'120');});
 
 test('missing or unusable hours direct visitors to the finder without claiming source omission',()=>{const message='Opening hours are unavailable here. Check this outlet in Canada Post’s finder before visiting.';assert.equal(hoursText([]),message);assert.equal(hoursText(null,true),message);assert.equal(hoursText(undefined,true),message);assert.match(hoursText(null),/Load/);});
+
+import {christmasEve, margin, arrivalSummary} from '../web/model.mjs';
+test('Christmas Eve stays selectable on the 24th and rolls over on the 25th',()=>{
+  assert.equal(christmasEve('2026-12-24'),'2026-12-24');
+  assert.equal(christmasEve('2026-12-25'),'2027-12-24');
+  assert.equal(christmasEve('2031-01-05'),'2031-12-24');
+  assert.equal(margin('2026-12-24','2026-12-24'),'On the target date');
+  assert.equal(margin('2026-12-25','2026-12-24'),'1 calendar day late');
+  assert.equal(margin('2028-02-28','2028-03-01'),'2 calendar days early');
+});
+test('lowest priced qualifying service excludes later, undated and unpriced quotes',()=>{
+  const rows=[{name:'Late',total:3,expectedDeliveryDate:'2026-12-29'},
+    {name:'Unknown',total:4,expectedDeliveryDate:null},
+    {name:'On time',total:10,expectedDeliveryDate:'2026-12-24'},
+    {name:'No price',total:null,expectedDeliveryDate:'2026-12-23'}];
+  const s=arrivalSummary(rows,'2026-12-24');
+  assert.deepEqual([s.onTime,s.late,s.unknown,s.cheapest.name],[2,1,1,'On time']);
+  assert.equal(arrivalSummary(rows,'2026-12-18').cheapest,undefined);
+  assert.equal('targetDate' in quoteParams({...input,targetDate:'2026-12-24'}),false);
+});

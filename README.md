@@ -5,10 +5,16 @@ Compare eligible Canada Post consumer counter rates for domestic Canadian parcel
 [Use Parcel Bench](https://coolcode.ca/parcelbench/)
 
 <!-- coolcode:guide -->
-Compare box sizes, prices and expected delivery dates using your postal codes and packed dimensions, or find nearby post office hours. Save parcel numbers on this device to open official tracking and destination alerts.
+Use the Christmas shortcut to set December 24, or choose any arrival date. Compare the lowest quoted price expected by your date for each box. Services without dates stay separate. Change the target to compare the same quote again, or find post office hours. Save parcel numbers on this device to open official tracking and destination alerts.
 <!-- /coolcode:guide -->
 
 [Open parcel tracking](https://coolcode.ca/parcelbench/tracking/).
+
+## Christmas delivery
+
+[Will it arrive by Christmas?](https://coolcode.ca/parcelbench/#christmas) sets the editable target to the next December 24, including today if it is Christmas Eve. This is a planning date. Only Canada Post’s returned domestic delivery estimates are compared against it. The gap counts calendar days. The direct link works all year. The seasonal panel also appears in November and December without setting a target unless requested.
+
+The optional send-by table uses [Canada Post’s holiday guidelines](https://www.canadapost-postescanada.ca/cpc/en/our-company/holiday-sending-guidelines.page). Check that page each autumn and copy the published year, edition, zone labels and December mailing days to `holidayGuide` in `web/config.json`. Omit the table if the format changes pending review. It disappears automatically after December 24 and never supplies missing delivery dates. The live quote comparison works independently of this annual reference.
 
 ## Source and interpretation
 

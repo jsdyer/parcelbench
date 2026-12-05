@@ -73,8 +73,40 @@ with tempfile.TemporaryDirectory() as temp:
    holiday.locator('#example').click()
    assert holiday.locator('#christmas').is_hidden()
    assert not holiday.locator('#targetDate').input_value()
-   holiday.locator('#holiday-link').click()
+   holiday.locator('.season-link a').click()
+   holiday.locator('#use-eve:enabled').wait_for(state='attached')
+   assert holiday.url==url+'christmas/'
+   assert holiday.locator('#christmas').is_visible()
+   assert holiday.locator('#targetDate').input_value()=='2027-12-24'
+   holiday.clock.set_fixed_time('2026-12-05T06:30:00Z')
+   holiday.goto(url+'christmas/')
+   holiday.locator('#example').click()
+   assert holiday.locator('#mailingDate').input_value()=='2026-12-05'
+   assert 'Eastern' in holiday.locator('#date-note').inner_text()
+   assert holiday.evaluate('document.documentElement.scrollWidth <= innerWidth')
+   holiday.locator('#mailingDate').fill('2026-12-04')
+   holiday.locator('#save').click()
+   holiday.reload()
+   holiday.locator('#restore').click()
+   assert holiday.locator('#mailingDate').input_value()=='2026-12-04'
+   def reject(r):
+    r.fulfill(status=400,json={'error':{'code':'source_input','message':'Generic rejection'}},headers={'Access-Control-Allow-Origin':'*'})
+   holiday.route('**/api/parcelbench/rates?*',reject)
+   holiday.locator('#quote').click()
+   holiday.wait_for_function("document.querySelector('#status').textContent.includes('could not quote')")
+   holiday.locator('#suggest-date').click()
+   assert holiday.locator('#mailingDate').input_value()=='2026-12-05'
+   holiday.unroute('**/api/parcelbench/rates?*',reject)
+   holiday.locator('#quote').click()
+   holiday.locator('#quote-results').wait_for()
+   assert 'mailingDate=2026-12-05' in calls[-1]
+   holiday.clock.set_fixed_time('2026-12-26T18:00:00Z')
+   holiday.goto(url)
+   holiday.locator('#use-eve:enabled').wait_for(state='attached')
+   assert holiday.locator('#christmas').is_hidden()
+   holiday.goto(url+'#christmas')
    holiday.locator('#christmas').wait_for()
    assert holiday.locator('#targetDate').input_value()=='2027-12-24'
+   assert not holiday.locator('#send-by table').count()
    browser.close()
  finally:server.shutdown()

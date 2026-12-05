@@ -27,3 +27,14 @@ test('lowest priced qualifying service excludes later, undated and unpriced quot
   assert.equal(arrivalSummary(rows,'2026-12-18').cheapest,undefined);
   assert.equal('targetDate' in quoteParams({...input,targetDate:'2026-12-24'}),false);
 });
+
+import {mailingDays,nextDay} from '../web/model.mjs';
+test('Eastern midnight advances western defaults, including summer, without moving Atlantic users back',()=>{
+  const west=instant=>mailingDays(new Date(instant),'America/Vancouver');
+  assert.equal(west('2026-12-05T04:59:59Z').suggested,'2026-12-04');
+  assert.deepEqual(west('2026-12-05T06:30:00Z'),{local:'2026-12-04',eastern:'2026-12-05',suggested:'2026-12-05'});
+  assert.equal(west('2026-07-01T03:59:59Z').suggested,'2026-06-30');
+  assert.equal(west('2026-07-01T04:00:00Z').suggested,'2026-07-01');
+  assert.equal(mailingDays(new Date('2026-12-05T04:30:00Z'),'America/Halifax').suggested,'2026-12-05');
+  assert.equal(nextDay('2026-12-31'),'2027-01-01');
+});

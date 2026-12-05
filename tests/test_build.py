@@ -64,6 +64,21 @@ class BuildTests(unittest.TestCase):
                 self.assertEqual(f'https://coolcode.ca/report/?tool={slug}' in page, enabled)
                 self.assertNotIn("{{", page)
 
+    def test_christmas_has_a_distinct_search_destination_and_working_assets(self):
+        build(self.root)
+        site = self.root / "dist"
+        html = (site / "christmas/index.html").read_text()
+        url = "https://coolcode.ca/parcelbench/christmas/"
+        self.assertIn('<h1>Will it arrive by Christmas?</h1>', html)
+        self.assertEqual(html.count('rel="canonical"'), 1)
+        self.assertIn('rel="canonical" href="' + url + '"', html)
+        self.assertIn('property="og:url" content="' + url + '"', html)
+        self.assertIn('"url": "' + url + '"', html)
+        self.assertIn('src="../app.mjs?v=', html)
+        self.assertIn('href="../style.css?v=', html)
+        self.assertIn(url, (site / "sitemap.xml").read_text())
+        self.assertIn('href="./christmas/"', (site / "index.html").read_text())
+
     def test_url_matches_tool_id(self):
         self.edit(url="/different/")
         with self.assertRaises(ValueError): metadata(self.root)

@@ -30,3 +30,17 @@ footer{display:block;text-align:center}footer a{margin:0 .2rem}
   .grid, .dimensions { grid-template-columns:1fr }
   h1 { font-size:clamp(2rem,10vw,2.75rem); overflow-wrap:anywhere }
 }
+.eyebrow { background:url(parcel.svg) left center/2.7rem no-repeat; padding:.7rem 0 .7rem 3.35rem; text-transform:uppercase; min-height:2.7rem }
+#date-help { margin:.8rem 0; padding:.8rem 1rem; border-left:4px solid #995000; background:#fff1cd; color:#513608 }
+#suggest-date { margin:.4rem 0; font-weight:700 }
+body[data-holiday-page] { background:#fff9ec }
+body[data-holiday-page] h1 { font:700 clamp(2.4rem,6vw,4.7rem)/1.02 Georgia,serif; color:#103f3b; letter-spacing:-.045em }
+.lead { max-width:68ch; font-size:1.15rem }
+body[data-holiday-page] nav a { padding:.4rem .7rem; color:#902534 }
+body[data-holiday-page] .holiday-copy > p { display:none }
+body[data-holiday-page] .holiday h2 { font-size:1.45rem; margin-bottom:.55rem }
+body[data-holiday-page] .holiday { padding:1rem }
+body[data-holiday-page] .holiday :focus-visible { outline-color:#ffda83 }
+.season-link { font-size:.95rem }
+body[data-holiday-page] .actions a { padding:.15rem 0 }
+body[data-holiday-page] #holiday-state { padding-left:0 }

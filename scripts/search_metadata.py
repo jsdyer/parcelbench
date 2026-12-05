@@ -4,11 +4,11 @@ import json
 import re
 
 
-def add_search_metadata(page, tool, *, category="UtilitiesApplication", datasets=()):
+def add_search_metadata(page, tool, *, category="UtilitiesApplication", datasets=(), subpath=""):
     slug = tool["id"]
     on_coolcode = (slug != "coolcode-tool-template"
                   and tool["source"].rstrip("/") == f"https://github.com/jsdyer/{slug}")
-    canonical = "https://coolcode.ca" + tool["url"] if on_coolcode else None
+    canonical = "https://coolcode.ca" + tool["url"] + subpath if on_coolcode else None
     title = re.search(r"<title>(.*?)</title>", page, re.S)
     if not title or page.count("</head>") != 1:
         raise ValueError("Search metadata needs one page title and head")

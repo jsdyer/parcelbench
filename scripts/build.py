@@ -9,7 +9,7 @@ import shutil
 import tempfile
 from urllib.parse import urlsplit
 
-from search_metadata import add_search_metadata
+from planner_pages import planner
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -56,15 +56,15 @@ def version_assets(stage):
 
     def local_reference(match):
         quote, relative = match.group(1), match.group(2)
-        target = stage / relative.removeprefix("./")
+        target = (path.parent / relative).resolve()
         if target.is_file() and target.suffix in {".mjs", ".css", ".json"}:
             return f"{quote}{relative}?v={version}{quote}"
         return match.group(0)
 
     # Version imports and config fetches together, so an updated app never imports
     # a still-fresh cached module from the previous release.
-    references = re.compile(r"([\"'])(\./[^\"'?]+)\1")
-    for path in [stage / "index.html", *stage.glob("*.mjs")]:
+    references = re.compile(r"([\"'])(\.\.?/[^\"'?]+)\1")
+    for path in [*stage.rglob("index.html"), *stage.glob("*.mjs")]:
         path.write_text(references.sub(local_reference, path.read_text(encoding="utf-8")), encoding="utf-8")
     return version
 
@@ -82,7 +82,7 @@ def build(root=ROOT):
         shutil.copytree(web, stage)
         index = stage / "index.html"
         page = index.read_text(encoding="utf-8")
-        for token, key in {"TITLE": "title", "DESCRIPTION": "description", "TOOL_ID": "id", "SOURCE_URL": "source"}.items():
+        for token, key in {"TOOL_ID": "id", "SOURCE_URL": "source"}.items():
             placeholder = "{{" + token + "}}"
             if placeholder not in page:
                 raise ValueError(f"Missing template placeholder: {placeholder}")
@@ -100,10 +100,19 @@ def build(root=ROOT):
             if placeholder not in page:
                 raise ValueError(f"Missing template placeholder: {placeholder}")
             page = page.replace(placeholder, markup if on_coolcode else "")
-        if re.search(r"\{\{[A-Z_]+\}\}", page):
-            raise ValueError("Unresolved template placeholder in web/index.html")
-        page = add_search_metadata(page, tool)
-        index.write_text(page, encoding="utf-8")
+        for holiday in (False, True):
+            destination = stage / "christmas/index.html" if holiday else index
+            destination.parent.mkdir(exist_ok=True)
+            rendered = planner(page, tool, holiday)
+            if re.search(r"\{\{[A-Z_]+\}\}", rendered):
+                raise ValueError("Unresolved template placeholder in web/index.html")
+            destination.write_text(rendered, encoding="utf-8")
+        if on_coolcode:
+            urls = [f"https://coolcode.ca/{slug}/{path}" for path in ("", "tracking/", "christmas/")]
+            entries = "".join(f"<url><loc>{url}</loc></url>" for url in urls)
+            (stage / "sitemap.xml").write_text(
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + entries + '</urlset>\n',
+                encoding="utf-8")
         version_assets(stage)
         (stage / ".nojekyll").touch()
         if output.exists():

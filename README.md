@@ -5,14 +5,16 @@ Compare eligible Canada Post consumer counter rates for domestic Canadian parcel
 [Use Parcel Bench](https://coolcode.ca/parcelbench/)
 
 <!-- coolcode:guide -->
-Use the Christmas shortcut to set December 24, or choose any arrival date. Compare the lowest quoted price expected by your date for each box. Services without dates stay separate. Change the target to compare the same quote again, or find post office hours. Save parcel numbers on this device to open official tracking and destination alerts.
+Open Will it arrive by Christmas? to set December 24, or choose any arrival date. Compare the lowest quoted price expected by your date for each box. Services without dates stay separate. Change the target to compare the same quote again, or find post office hours. Late in western Canada, the planner suggests the Eastern date if it is already tomorrow there. Save parcel numbers on this device to open official tracking and destination alerts.
 <!-- /coolcode:guide -->
 
 [Open parcel tracking](https://coolcode.ca/parcelbench/tracking/).
 
 ## Christmas delivery
 
-[Will it arrive by Christmas?](https://coolcode.ca/parcelbench/#christmas) sets the editable target to the next December 24, including today if it is Christmas Eve. This is a planning date. Only Canada Post’s returned domestic delivery estimates are compared against it. The gap counts calendar days. The direct link works all year. The seasonal panel also appears in November and December without setting a target unless requested.
+[Will it arrive by Christmas?](https://coolcode.ca/parcelbench/christmas/) sets the editable target to the next December 24, including today if it is Christmas Eve. This is a planning date. Only Canada Post’s returned domestic delivery estimates are compared against it. The gap counts calendar days. The direct link works all year. The seasonal panel also appears from November 1 through December 25 on the visitor’s calendar. The original `#christmas` shortcut still works. The build generates the standalone Christmas calculator from the same form, with a separate canonical URL, search metadata and sitemap entry.
+
+The suggested mailing day is the later of the browser’s local day and the day in America/Toronto. On the evening of December 4, 2026 in BC, the same Canada Post request failed for December 4 and succeeded for December 5. The API did not identify a cutoff timezone. The planner therefore allows an earlier local day, explains the risk, and offers a date change after rejection. It never silently retries a different date or rewrites a saved choice. Confirm collection times with the local outlet.
 
 The optional send-by table uses [Canada Post’s holiday guidelines](https://www.canadapost-postescanada.ca/cpc/en/our-company/holiday-sending-guidelines.page). Check that page each autumn and copy the published year, edition, zone labels and December mailing days to `holidayGuide` in `web/config.json`. Omit the table if the format changes pending review. It disappears automatically after December 24 and never supplies missing delivery dates. The live quote comparison works independently of this annual reference.
 

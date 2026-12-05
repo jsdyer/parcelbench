@@ -60,3 +60,24 @@ export function arrivalSummary(quotes, target) {
     cheapest: onTime.find(q => Number.isFinite(q.total))
   };
 }
+
+// Civil dates retain their printed day. Toronto follows Eastern daylight changes.
+export function calendarDay(now, timeZone) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone, year:'numeric', month:'2-digit', day:'2-digit'
+  }).formatToParts(now);
+  const values = Object.fromEntries(parts.map(({type,value}) => [type,value]));
+  return [values.year,values.month,values.day].join('-');
+}
+
+export function mailingDays(now, zone) {
+  const local = calendarDay(now,zone);
+  const eastern = calendarDay(now,'America/Toronto');
+  return {local,eastern,suggested:local > eastern ? local : eastern};
+}
+
+export function nextDay(day) {
+  const date = new Date(day+'T12:00:00Z');
+  date.setUTCDate(date.getUTCDate()+1);
+  return date.toISOString().slice(0,10);
+}

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en-CA"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Canada Post volumetric weight and oversize fee calculator · Parcel Bench</title>
+<meta name="description" content="Resize a Canadian parcel to see when volume sets the base rate. Test the 100 cm and 76 cm oversize rules and compare 2026 handling fees for a batch.">
+<link rel="canonical" href="https://coolcode.ca/parcelbench/volumetric-weight/">
+<link rel="icon" href="../parcel.svg" type="image/svg+xml"><link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="./box.css"><script type="module" src="../box.mjs"></script>
+<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head>
+<body data-tool-id="parcelbench"><a class="skip" href="#main">Skip to calculator</a>
+<header><a href="../">← Parcel Bench</a><a href="../tracking/">Track a parcel</a></header>
+<main id="main"><p class="eyebrow">Canada Post · Domestic parcels</p>
+<h1>What does one more centimetre cost?</h1>
+<p class="intro">Slide the length from 100 to 101 cm in the first example. The box barely changes, but a shop shipping 100 could face $3,000 in peak handling fees under the 2026 schedule.</p>
+<section id="bench" hidden>
+<div><h2>Pack a box</h2>
+<div class="actions"><button data-example="8,100,30,20">One extra cm</button><button data-example="8,100,60,20">Bulky box</button><button data-example="5,90,77,10">Wide frame</button></div>
+<p>Measure the outside at the widest points. Include packaging on the scale.</p>
+<div class="dimensions">
+<label>Length (cm)<input id="length" type="number" min="0.1" max="200" step="0.1" value="100" required></label>
+<label>Width (cm)<input id="width" type="number" min="0.1" max="200" step="0.1" value="30" required></label>
+<label>Height (cm)<input id="height" type="number" min="0.1" max="200" step="0.1" value="20" required></label>
+<label>Weight (kg)<input id="weight" type="number" min="0.001" max="30" step="0.001" value="8" required></label></div>
+<label>Adjust the length in whole centimetres <output id="readout" for="slide"></output><input id="slide" type="range" min="1" max="200" step="1" value="100"></label>
+<label>Identical parcels<input id="batch" type="number" min="1" max="100000" value="100" required></label>
+<p id="invalid" role="alert"></p></div>
+<div id="drawing" hidden><svg viewBox="-165 -117 330 234" aria-hidden="true"><polygon id="front" fill="#e2af62"/><polygon id="side" fill="#a36233"/><polygon id="lid" fill="#ffe0a6"/><path id="tape" stroke="#13665e" stroke-width="4"/></svg>
+<p id="size"></p></div>
+<div id="answer" role="status" aria-atomic="true"></div>
+<p><a id="carry" href="../">Use this box in a new consumer quote</a></p>
+</section>
+<section><h2>How does Canada Post calculate volumetric weight?</h2>
+<p>For ordinary domestic boxes, compare the packed weight in kilograms with a number based on the space the box occupies. Multiply the three outside dimensions in centimetres. Divide by 5,000 for Priority, Xpresspost or Expedited Parcel, or by 6,000 for Regular Parcel. The larger of the resulting number and the scale reading determines the base price band.</p>
+<p>For example, an 8 kg box measuring 100 × 60 × 20 cm takes up 120,000 cm³. Xpresspost uses 24 and Regular Parcel uses 20. Both come from volume. Put 26 kg in the same box, including packaging, and both use 26. Always declare the actual packed weight.</p>
+<p>Canada Post calls the space calculation a volumetric equivalent. Results here precede price bands, so shrinking the box may leave the price unchanged. Check the route and service in the <a href="../">live rate planner</a>. Prepaid products, flat rate boxes and special services have their own rules.</p></section>
+<section><h2>Does turning the box avoid an oversize fee?</h2>
+<p>No. Sort the sides from longest to shortest. A longest side over 100 cm or a second side over 76 cm triggers additional handling. Exactly 100 × 76 × 10 cm clears both tests. Larger parcels can exceed separate acceptance limits. Unpackaged items can also attract handling, but Canada Post charges the oversized and unpackaged fee only once when both apply.</p>
+<p>The 7 September 2026 price sheets list CAD $21 per oversized parcel, rising to $30 from 2 November 2026 through 10 January 2027. This dated comparison isolates that one charge. It excludes base postage, taxes, fuel, other fees and contract terms. Check your quote before adding anything, since it may already include adjustments.</p>
+<p>Only the weight and three sides pass between these tools in the link. Requesting a live quote is a separate step.</p></section>
+<aside><h2>Check the published rules</h2><p>Reviewed 6 December 2026. See Canada Post’s <a href="https://www.canadapost-postescanada.ca/cpc/doc/en/support/customer-guide/amalgamated-parcel-services-guide.pdf">Parcel Services Customer Guide (PDF)</a>, sections 6.4 and 6.6, and the domestic options tables in <a href="https://www.canadapost-postescanada.ca/cpc/doc/en/support/prices/business-prices.pdf#page=6">Business Prices (PDF)</a> and <a href="https://www.canadapost-postescanada.ca/cpc/doc/en/support/prices/consumer-prices.pdf#page=6">Consumer Prices (PDF)</a>. Canada Post may replace these files with newer editions.</p></aside></main>
+<footer><a href="https://coolcode.ca/">CoolCode</a><a href="https://coolcode.ca/report/?tool=parcelbench">Report an issue</a></footer></body></html>

@@ -6,6 +6,8 @@
   "tags": [
     "Canada Post",
     "shipping",
+    "volumetric weight",
+    "oversize parcel fees",
     "parcel",
     "post office",
     "delivery",
@@ -19,6 +21,12 @@
   "source": "https://github.com/jsdyer/parcelbench",
   "hosting": "project",
   "access": "browser",
+  "use_cases": [
+    {
+      "path": "volumetric-weight/",
+      "title": "Canada Post volumetric weight and oversize fees"
+    }
+  ],
   "data_info": {
     "mode": "live",
     "detail": "Canada Post provides eligible consumer counter quotes, delivery estimates and post office details on request."

@@ -123,5 +123,9 @@ with tempfile.TemporaryDirectory() as temp:
    holiday.locator('#christmas').wait_for()
    assert holiday.locator('#targetDate').input_value()=='2027-12-24'
    assert not holiday.locator('#send-by table').count()
+   from box_browser import check_box
+   page.set_viewport_size({"width":320,"height":820})
+   check_box(page,url)
+   assert not errors,errors
    browser.close()
  finally:server.shutdown()

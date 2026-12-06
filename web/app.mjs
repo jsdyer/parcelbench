@@ -1,9 +1,23 @@
 import {quoteParams,postal,validPostal,rankedQuotes,comparison,hoursText,officeMap,christmasEve,arrivalSummary,margin,mailingDays,nextDay} from './model.mjs';
+import {keys, parseBox, fromHash, fragment} from "./box-model.mjs";
 const $=id=>document.getElementById(id), money=n=>n===null?'Not returned':new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD'}).format(n), key='coolcode:parcelbench:plan';
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const button=(text,fn)=>{const e=el('button',text);e.type='button';e.addEventListener('click',fn);return e;};
 let config,lastResult=null,quoteRequest=0;
 function values(){return Object.fromEntries(new FormData($('planner')));}
+// Only box dimensions and weight travel in the fragment. Never send a quote automatically.
+const carried=fromHash(location.hash);
+if(carried) keys.forEach((k,i)=>$(k).value=carried[i]);
+$("box-guide").addEventListener("click",event=>{
+  const box=parseBox(values());
+  if(!box){
+    event.preventDefault();
+    $("status").textContent="Check the four Box A measurements before opening the size calculator.";
+    keys.map(k=>$(k)).find(field=>!field.checkValidity())?.reportValidity();
+    return;
+  }
+  $("box-guide").hash=fragment(box);
+});
 function setValues(v){for(const [name,value] of Object.entries(v)){const field=$(name);if(field&&field.tagName==='INPUT'&&typeof value==='string')field.value=value.slice(0,100);} $('compare').checked=v.compare==='on';toggleBox();holidayState();}
 function toggleBox(){$('box-b').hidden=!$('compare').checked;$('box-b-hint').hidden=$('compare').checked;}
 function storageState(){try{const saved=localStorage.getItem(key);$('restore').hidden=$('forget').hidden=!saved;}catch{$('save').disabled=true;}}

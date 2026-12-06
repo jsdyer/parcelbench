@@ -18,8 +18,14 @@ SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 def metadata(root=ROOT):
     tool = json.loads((root / "tool.json").read_text(encoding="utf-8"))
     required = {"id", "title", "description", "category", "tags", "icon", "url", "source", "hosting", "access", "data_info"}
-    if not isinstance(tool, dict) or set(tool) != required:
+    if not isinstance(tool, dict) or set(tool) - {"use_cases"} != required:
         raise ValueError("tool.json has missing or unknown fields")
+    cases = tool.get("use_cases", [])
+    if not isinstance(cases, list) or any(
+            not isinstance(case, dict) or set(case) != {"path", "title"}
+            or not isinstance(case["path"], str) or not re.fullmatch(r"(?:[a-z0-9-]+/)+", case["path"])
+            or not isinstance(case["title"], str) or not case["title"].strip() for case in cases):
+        raise ValueError("Invalid tool use case")
     for key in required - {"tags", "data_info"}:
         if not isinstance(tool[key], str) or not tool[key].strip():
             raise ValueError(f"tool.json: {key} must be a nonempty string")
@@ -108,7 +114,7 @@ def build(root=ROOT):
                 raise ValueError("Unresolved template placeholder in web/index.html")
             destination.write_text(rendered, encoding="utf-8")
         if on_coolcode:
-            urls = [f"https://coolcode.ca/{slug}/{path}" for path in ("", "tracking/", "christmas/")]
+            urls = [f"https://coolcode.ca/{slug}/{path}" for path in ("", "tracking/", "christmas/", "volumetric-weight/")]
             entries = "".join(f"<url><loc>{url}</loc></url>" for url in urls)
             (stage / "sitemap.xml").write_text(
                 '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + entries + '</urlset>\n',

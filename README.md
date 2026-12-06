@@ -6,7 +6,12 @@ Compare eligible Canada Post consumer counter rates for domestic Canadian parcel
 
 <!-- coolcode:guide -->
 Open Will it arrive by Christmas? to set December 24, or choose any arrival date. Compare the lowest quoted price expected by your date for each box. Services without dates stay separate. Change the target to compare the same quote again, or find post office hours. Late in western Canada, the planner suggests the Eastern date if it is already tomorrow there. Save parcel numbers on this device to open official tracking and destination alerts.
+Follow the link under Box A to test the size rules. Move the length from 100 to 101 cm in the first example to see what one extra centimetre can cost a shop shipping 100 boxes. Send the dimensions to a new quote when you want a route price.
 <!-- /coolcode:guide -->
+
+## Box size and handling
+
+[Try the size calculator](https://coolcode.ca/parcelbench/volumetric-weight/). The comparison uses fixed September 2026 business and consumer prices checked 6 December 2026. At each Canada Post price change, compare both domestic tables, peak dates and Parcel Services Customer Guide sections 6.4 and 6.6 using the official links on that page. Update web/box-model.mjs, web/box.mjs, web/volumetric-weight/index.html and boundary tests together. The separate live quote never adds this illustrative fee. Only the four validated box fields pass in the link fragment.
 
 [Open parcel tracking](https://coolcode.ca/parcelbench/tracking/).
 

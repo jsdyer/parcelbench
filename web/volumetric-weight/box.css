@@ -1,0 +1,17 @@
+#bench:not([hidden]) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+#bench h2 {margin-top:0}
+#bench>p,#answer {grid-column:1/-1;margin:0}
+#bench label {margin:.4rem 0;min-width:0}
+#slide {padding:0;margin:0;accent-color:#13665e;height:2.5rem}
+#drawing {background:#103f40;color:white;border-radius:.7rem;text-align:center;align-self:center}
+#drawing svg {width:100%;max-width:26rem;stroke:#422c1a;stroke-linejoin:round}
+#answer {font-variant-numeric:tabular-nums}
+#answer h2 {background:#d7f4e7;padding:.85rem;border-radius:.5rem}
+#answer h2.warn {background:#ffdfa5}
+#answer p {margin:.6rem 0}
+#answer meter {display:block;width:100%;height:1rem}
+#invalid {color:#872f10}
+main section:not(#bench) p,aside p {max-width:76ch}
+@media(max-width:720px){#bench:not([hidden]){grid-template-columns:minmax(0,1fr)}#drawing svg{max-height:11rem}#bench{padding:.85rem}h1{font-size:2.1rem}}
+#carry[hidden] {display:none}
+@media(max-width:720px){#answer{grid-row:2}}

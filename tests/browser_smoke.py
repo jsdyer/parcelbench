@@ -26,6 +26,13 @@ with tempfile.TemporaryDirectory() as temp:
    second=page.locator('.office').nth(1);second.get_by_role('button',name='Load opening hours',exact=True).click();second.get_by_text('Opening hours are unavailable here.',exact=False).wait_for();assert second.get_by_role('link',name='Canada Post’s official finder').get_attribute('href')=='https://www.canadapost-postescanada.ca/cpc/en/tools/find-a-post-office.page'
    (ROOT/'browser-checks').mkdir(exist_ok=True);page.screenshot(path=str(ROOT/'browser-checks/desktop.png'),full_page=True);page.set_viewport_size({'width':390,'height':844});assert page.evaluate('document.documentElement.scrollWidth <= innerWidth');page.screenshot(path=str(ROOT/'browser-checks/mobile.png'),full_page=True);assert not errors,errors
    page.goto(f'http://127.0.0.1:{server.server_port}/parcelbench/tracking/')
+   page.set_viewport_size({'width':320,'height':800})
+   page.locator('#number').fill('bad')
+   page.locator('#track button[type=submit]').click()
+   assert 'direct Canada Post link' in page.locator('#notice').inner_text()
+   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+   page.locator('#area').select_option('international')
+   assert 'support-dashboard' in page.locator('#alerts').get_attribute('href')
    page.locator('#number').fill('1234 5678 9012 3456')
    page.locator('#label').fill('My test parcel')
    page.locator('#save').click()
@@ -35,6 +42,14 @@ with tempfile.TemporaryDirectory() as temp:
    page.get_by_role('button',name='Remove My test parcel').click()
    page.get_by_text('No parcels saved.').wait_for()
    assert page.locator('#events').is_hidden()
+   offline=browser.new_page(java_script_enabled=False)
+   offline.goto(page.url)
+   assert offline.locator('#track').is_hidden() and offline.locator('#direct').is_visible()
+   offline.close()
+   page.route('https://www.canadapost-postescanada.ca/track-reperage/**',lambda r:r.fulfill(body='official handoff'))
+   page.locator('#number').fill('ab-123 456 789-ca')
+   page.locator('#track button[type=submit]').click()
+   page.wait_for_url('**/details/AB123456789CA')
    assert not errors,errors
    holiday=browser.new_page(viewport={'width':320,'height':800},timezone_id='America/Vancouver')
    holiday.clock.set_fixed_time('2026-12-05T03:00:00Z')

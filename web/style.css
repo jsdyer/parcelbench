@@ -44,3 +44,16 @@ body[data-holiday-page] .holiday :focus-visible { outline-color:#ffda83 }
 .season-link { font-size:.95rem }
 body[data-holiday-page] .actions a { padding:.15rem 0 }
 body[data-holiday-page] #holiday-state { padding-left:0 }
+
+.tracking main,.tracking header{max-width:52rem}
+.tracking h1{font:700 clamp(2.1rem,6vw,3.4rem)/1.08 Georgia,serif;letter-spacing:-.03em}
+.tracking #track{background:#fffefa;border:1px solid var(--line);border-top:5px solid var(--accent);padding:clamp(.9rem,3vw,1.5rem);border-radius:.75rem}
+.tracking #number{font:1.15rem/1.5 ui-monospace,monospace}
+.tracking #number-help{font-size:.94rem;margin:.5rem 0}
+.tracking .save-row{display:flex;align-items:end;flex-wrap:wrap;gap:.65rem;padding:1rem 0;border-top:1px solid var(--line)}
+.tracking .save-row label{flex:1 1 15rem}
+.tracking select{max-width:100%;font:inherit;padding:.45rem;margin:.25rem}
+.tracking #notice:not(:empty){font-weight:650;padding:.65rem;background:#fff1cd;color:#513608}
+.tracking li{overflow-wrap:anywhere;margin:.65rem 0}
+.tracking a{text-underline-offset:.2em}
+.tracking [hidden]{display:none!important}

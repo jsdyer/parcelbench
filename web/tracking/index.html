@@ -1,13 +1,22 @@
 <!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
-<link rel="icon" href="../parcel.svg" type="image/svg+xml"><title>Track a Canada Post Parcel &amp; Check Delivery Alerts · CoolCode</title><meta name="description" content="Open Canada Post tracking, keep a private list of your parcels on this device, and check official delivery alerts.">
+<link rel="icon" href="../parcel.svg" type="image/svg+xml"><title>Canada Post Tracking by Number or Delivery Notice · Parcel Bench</title><meta name="description" content="Look up a Canada Post package or delivery notice, learn what a shipping label means before the first scan, and check delivery alerts.">
+<meta property="og:title" content="Canada Post tracking by number or delivery notice"><meta property="og:type" content="website"><meta property="og:url" content="https://coolcode.ca/parcelbench/tracking/"><meta property="og:description" content="Open official tracking, save parcels on your device and check delivery alerts.">
 <link rel="canonical" href="https://coolcode.ca/parcelbench/tracking/"><link rel="stylesheet" href="../style.css">
 <script type="module" src="track.mjs"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head>
-<body><header><a href="../">Canada Post Shipping Calculator</a><a href="https://coolcode.ca/">CoolCode</a></header><main><p class="eyebrow">Parcel Bench</p><h1>Track a Canada Post parcel</h1>
+<body class="tracking" data-tool-id="parcelbench"><header><a href="../">Canada Post Shipping Calculator</a><a href="https://coolcode.ca/">CoolCode</a></header><main><p class="eyebrow">Parcel Bench</p><h1>Track a Canada Post parcel</h1>
 <p>Enter your tracking number or the number on a delivery notice. Check recent scans at Canada Post or save the parcel on this device for your next visit.</p>
-<form id="track"><label>Tracking or delivery notice number<input id="number" required autocomplete="off" spellcheck="false" maxlength="40"></label>
-<label>Parcel nickname (optional)<input id="label" maxlength="60" autocomplete="off"></label>
-<label>Delivery alerts<select id="area"><option value="ca">Within Canada</option><option value="international">U.S. or international</option></select></label>
-<div class="actions"><button type="submit">Open Canada Post tracking</button><button id="save" type="button">Save on this device</button><button id="events" hidden type="button">Check events here</button></div></form>
-<p id="notice" role="status"></p><p><a id="alerts" href="https://www.canadapost-postescanada.ca/cpc/doc/en/news-and-media/delivery-service-alerts.pdf">Canadian delivery alerts (PDF)</a></p>
-<section><h2>Saved parcels</h2><p>Saving keeps the number and nickname in this browser. Opening official tracking sends the number to Canada Post.</p><ul id="saved"></ul></section>
-<section id="history" hidden><h2>Tracking events</h2><p id="summary"></p><ol id="timeline"></ol></section><noscript>Open <a href="https://www.canadapost-postescanada.ca/track">Canada Post tracking</a> to enter your number.</noscript></main></body></html>
+<p data-coolcode-commitments>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></p>
+<form id="track" hidden><label>Tracking or delivery notice number<input id="number" aria-describedby="number-help" required autocomplete="off" spellcheck="false" maxlength="40"></label>
+<p id="number-help">Spaces and hyphens are fine. Opening tracking sends the number to Canada Post and may leave it in browser history. Only Save adds it to your list here.</p>
+<div class="actions"><button type="submit">Open Canada Post tracking</button><button id="events" hidden type="button">Check events here</button></div>
+<p id="notice" role="status"></p>
+<div class="save-row"><label>Parcel nickname (optional)<input id="label" maxlength="60" autocomplete="off"></label>
+<button id="save" type="button">Save on this device</button></div>
+<label>Delivery alert region<select id="area"><option value="ca">Within Canada</option><option value="international">U.S. or international</option></select></label>
+</form>
+<p>Have a reference number, a different format or trouble opening the result? <a id="direct" href="https://www.canadapost-postescanada.ca/track-reperage/en">Enter it directly at Canada Post</a>.</p><p><a id="alerts" href="https://www.canadapost-postescanada.ca/cpc/doc/en/news-and-media/delivery-service-alerts.pdf">Canadian delivery alerts (PDF)</a></p>
+<section id="saved-section" hidden><h2>Saved parcels</h2><p>Saving keeps the number and nickname in this browser. Opening official tracking sends the number to Canada Post.</p><ul id="saved"></ul></section>
+<section id="history" hidden><h2>Tracking events</h2><p id="summary"></p><ol id="timeline"></ol></section><section><h2>What does the first tracking update mean?</h2>
+<p><strong>Electronic information submitted by shipper</strong> means the sender has sent shipment details. That update alone does not confirm Canada Post has the parcel. Look for a later acceptance, pickup or processing scan. If the label is the only update, ask the sender when they handed it over.</p>
+<p><a href="https://www.canadapost-postescanada.ca/cpc/en/support/kb/business/intelligence-360/tracking-outbound-items-with-intelligence-360.page">Canada Post shipment status definitions</a> · <a href="https://www.canadapost-postescanada.ca/cpc/en/support/kb/tracking/how-to-use-track.page">How to use official tracking</a></p>
+<p>Picking up a parcel? <a href="../#office-form">Find a post office and check its hours</a>.</p></section></main></body></html>

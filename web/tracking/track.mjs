@@ -29,13 +29,18 @@ function draw() {
     const item=document.createElement('li'),track=document.createElement('a'),region=document.createElement('a'),remove=document.createElement('button');
     track.href=official(row.number); track.textContent=row.label ? row.label+' · '+row.number : row.number;
     alertLink(region,row.area); remove.type='button'; remove.textContent='Remove'; remove.setAttribute('aria-label','Remove '+(row.label || row.number));
-    remove.addEventListener('click',()=>writeEntries(readEntries().filter(p=>p.number!==row.number)));
+    remove.addEventListener('click',()=>{
+      if(writeEntries(readEntries().filter(p=>p.number!==row.number))){
+        $('notice').textContent='Parcel removed from this device.';
+        $('number').focus();
+      }
+    });
     item.append(track,' · ',region,' ',remove);list.append(item);
   }
 }
 function entry() {
   const number=$('number').value.replace(/[\s-]/g,'').toUpperCase();
-  if (!valid(number)) { $('notice').textContent='Enter a 12-, 13- or 16-character parcel number, or a 15-digit notice number.'; $('number').focus(); return null; }
+  if (!valid(number)) { $('notice').textContent='Use a 12- or 13-character parcel number, 16 digits or a 15-digit notice number. For other formats, use the direct Canada Post link below.'; $('number').focus(); return null; }
   return {number,label:$('label').value.trim().slice(0,60),area:$('area').value};
 }
 $('track').addEventListener('submit',event=>{event.preventDefault();const row=entry();if(row)location.assign(official(row.number));});
@@ -75,4 +80,7 @@ async function enableInline() {
     finally{$('events').disabled=false;}
   });
 }
-draw();enableInline().catch(()=>{});
+draw();
+$('saved-section').hidden = false;
+$('track').hidden = false;
+enableInline().catch(()=>{});

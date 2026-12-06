@@ -55,3 +55,5 @@ python3 -m http.server 8000 --directory dist
 ```
 
 The offline build versions the local CSS/module/config graph together. CI tests at a project subpath and deploys `dist/` to GitHub Pages from main; no CNAME belongs in this repository. The hub lifecycle reconciles the catalogue, sitemap, generated Worker IDs, audit and watchdog inventory. This app has no scheduled workflows; the existing watchdog does not need a new collector timer.
+
+The tracking page opens the official result for supported numbers and links directly to Canada Post for other formats, including references. Without JavaScript the direct link remains available. Parcel numbers appear in the official destination URL and may remain in browser history. Only an explicit save writes a parcel to the local list.

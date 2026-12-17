@@ -21,6 +21,11 @@ with tempfile.TemporaryDirectory() as temp:
     else:data={'hours':[{'day':1,'times':['09:00','17:00']}]}
     r.fulfill(content_type='application/json',body=json.dumps({'fetched_at':'2026-11-25T12:00:00Z','data':data}),headers={'Access-Control-Allow-Origin':'*'})
    page.route('**/api/parcelbench/**',route);page.goto(f'http://127.0.0.1:{server.server_port}/parcelbench/');page.locator('#example').click();page.locator('#quote').click();page.locator('#quote-results').wait_for(state='visible');assert page.locator('.quote').count()==2;assert 'Delivery date not returned' in page.locator('#quotes').inner_text()
+   page.locator('#heightB').fill('201')
+   page.locator('#compare').uncheck()
+   assert page.locator('#planner').evaluate('(form) => form.checkValidity()')
+   page.locator('#compare').check()
+   page.locator('#heightB').fill('10')
    page.locator('#save').click();page.reload();page.locator('#restore').click();assert page.locator('#origin').input_value()=='B3J 1S9';assert page.locator('#compare').is_checked();page.locator('#forget').click();assert page.locator('#restore').is_hidden()
    page.locator('#office-postal').fill('B3J1S9');page.locator('#find-offices').click();page.get_by_text('Test office <img>').wait_for();page.locator('.office').first.get_by_role('button',name='Load opening hours',exact=True).click();page.get_by_text('Sunday: 09:00–17:00',exact=False).wait_for();assert page.locator('img').count()==0
    second=page.locator('.office').nth(1);second.get_by_role('button',name='Load opening hours',exact=True).click();second.get_by_text('Opening hours are unavailable here.',exact=False).wait_for();assert second.get_by_role('link',name='Canada Post’s official finder').get_attribute('href')=='https://www.canadapost-postescanada.ca/cpc/en/tools/find-a-post-office.page'
@@ -59,6 +64,7 @@ with tempfile.TemporaryDirectory() as temp:
     base={'base':12,'taxes':{},'adjustments':[],'options':[],'cubedWeight':None,'expectedTransitTime':None,'guaranteedDelivery':False}
     rows=[dict(base,code=name,name=name,total=cost,expectedDeliveryDate=date)
           for name,cost,date in [('Early',35,'2026-12-23'),('Exact',25,'2026-12-24'),('Later',18,'2026-12-28'),('Unknown',15,None)]]
+    if len(calls)==2: rows[-1]['total']=None
     r.fulfill(json={'fetched_at':'2026-12-05T03:00:00Z','data':{'quotes':rows}},headers={'Access-Control-Allow-Origin':'*'})
    holiday.route('**/api/parcelbench/rates?*',holiday_quote)
    url=f'http://127.0.0.1:{server.server_port}/parcelbench/'
@@ -72,6 +78,7 @@ with tempfile.TemporaryDirectory() as temp:
    holiday.locator('#quote').click()
    first=holiday.locator('.arrival').first
    first.wait_for()
+   assert 'Unknown: Cannot compare without both prices' in holiday.locator('#savings').inner_text()
    assert '2 of 4' in first.inner_text() and 'Exact' in first.inner_text() and '1 without a date' in first.inner_text()
    holiday.locator('#targetDate').fill('2026-12-23')
    assert '1 of 4' in first.inner_text() and 'Early' in first.inner_text()
@@ -83,6 +90,7 @@ with tempfile.TemporaryDirectory() as temp:
    holiday.locator('#example').click()
    assert holiday.locator('#targetDate').input_value()=='2027-12-24'
    assert not holiday.locator('#send-by table').count()
+   assert 'no mailing dates for 2027' in holiday.locator('#send-by').text_content()
    holiday.clock.set_fixed_time('2027-07-12T18:00:00Z')
    holiday.goto(url+'?fresh')
    holiday.locator('#example').click()
@@ -123,6 +131,7 @@ with tempfile.TemporaryDirectory() as temp:
    holiday.locator('#christmas').wait_for()
    assert holiday.locator('#targetDate').input_value()=='2027-12-24'
    assert not holiday.locator('#send-by table').count()
+   assert 'no mailing dates for 2027' in holiday.locator('#send-by').text_content()
    from box_browser import check_box
    page.set_viewport_size({"width":320,"height":820})
    check_box(page,url)

@@ -1,6 +1,6 @@
 import {quoteParams,postal,validPostal,rankedQuotes,comparison,hoursText,officeMap,christmasEve,arrivalSummary,margin,mailingDays,nextDay} from './model.mjs';
 import {keys, parseBox, fromHash, fragment} from "./box-model.mjs";
-const $=id=>document.getElementById(id), money=n=>n===null?'Not returned':new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD'}).format(n), key='coolcode:parcelbench:plan';
+const $=id=>document.getElementById(id), money=n=>!Number.isFinite(n)?'Not returned':new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD'}).format(n), key='coolcode:parcelbench:plan';
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const button=(text,fn)=>{const e=el('button',text);e.type='button';e.addEventListener('click',fn);return e;};
 let config,lastResult=null,quoteRequest=0;
@@ -19,7 +19,14 @@ $("box-guide").addEventListener("click",event=>{
   $("box-guide").hash=fragment(box);
 });
 function setValues(v){for(const [name,value] of Object.entries(v)){const field=$(name);if(field&&field.tagName==='INPUT'&&typeof value==='string')field.value=value.slice(0,100);} $('compare').checked=v.compare==='on';toggleBox();holidayState();}
-function toggleBox(){$('box-b').hidden=!$('compare').checked;$('box-b-hint').hidden=$('compare').checked;}
+function toggleBox(){
+  const enabled=$('compare').checked;
+  $('box-b').hidden=!enabled;
+  $('box-b-hint').hidden=enabled;
+  // A hidden second box must never block the first box's validity check.
+  for(const field of $('box-b').querySelectorAll('input')) field.disabled=!enabled;
+}
+toggleBox();
 function storageState(){try{const saved=localStorage.getItem(key);$('restore').hidden=$('forget').hidden=!saved;}catch{$('save').disabled=true;}}
 async function api(path,params){const response=await fetch(config.gateway+'/api/parcelbench/'+path+'?'+new URLSearchParams(params),{referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(40000)});let data;try{data=await response.json();}catch{throw new Error('The gateway returned an unexpected response. Please retry later.');}if(!response.ok)throw Object.assign(new Error((data.error?.message||'Lookup unavailable.')+(response.status===429?' Wait '+(response.headers.get('Retry-After')||60)+' seconds before retrying.':'')),{code:data.error?.code});return data;}
 const dateText = iso => new Date(iso+'T12:00:00Z').toLocaleDateString('en-CA', {
@@ -106,6 +113,8 @@ function refreshCalendar(force=false) {
       for(const day of dates) row.insertCell().textContent=day;
     }
     $('send-by').append(table,el('p','Source edition · '+guide.edition+'. Parcel guidance covers major urban centres. Your postal codes, service and local conditions can change the estimate. Some services may be unavailable at the counter.'));
+  } else {
+    $('send-by').textContent='This tool has no mailing dates for '+eve.slice(0,4)+' yet. Check the Canada Post holiday guide below.';
   }
 }
 function startCalendar() {
@@ -143,7 +152,7 @@ const details=el('details');details.append(el('summary','Price and delivery deta
 'Base: '+money(q.base),...Object.entries(q.taxes).map(([k,v])=>k.toUpperCase()+': '+money(v)),...q.adjustments.map(a=>a.name+': '+money(a.cost)),...q.options.map(a=>a.name+': '+money(a.cost)),q.cubedWeight===null?'Volumetric weight not returned':'Volumetric weight: '+q.cubedWeight+' kg',q.expectedTransitTime===null?'Transit time not returned':'Expected transit: '+q.expectedTransitTime+' business days','Guarantee flag: '+(q.guaranteedDelivery===null?'not returned':q.guaranteedDelivery?'yes, subject to Canada Post conditions':'no')].join('\n'),'breakdown'));card.append(details);return card;}
 function renderQuotes(result){$('quotes').replaceChildren();for(const set of result.boxes){const col=el('div');col.append(el('h3','Box '+set.box));const qs=rankedQuotes(set.response.data.quotes,result.input.targetDate);if(qs.length && result.input.targetDate)col.append(summaryCard(qs,result.input.targetDate));col.append(...qs.map(q=>quoteCard(q,result.input.targetDate)));if(!qs.length)col.append(el('p','No eligible services were returned for this parcel.'));$('quotes').append(col);}
 $('quote-date').textContent='Quote retrieved '+new Date(result.boxes[0].response.fetched_at).toLocaleString()+' · '+postal(result.input.origin)+' → '+postal(result.input.destination)+' · mailing '+result.input.mailingDate;
-$('savings').textContent=result.boxes.length===2?comparison(result.boxes[0].response.data.quotes,result.boxes[1].response.data.quotes).map(c=>c.name+': '+(c.saving>0?'Box B saves '+money(c.saving):c.saving<0?'Box A saves '+money(-c.saving):'same price')).join('\n')||'No service was returned for both boxes.':'';$('quote-results').hidden=false;}
+$('savings').textContent=result.boxes.length===2?comparison(result.boxes[0].response.data.quotes,result.boxes[1].response.data.quotes).map(c=>c.name+': '+(c.saving===null?'Cannot compare without both prices':c.saving>0?'Box B saves '+money(c.saving):c.saving<0?'Box A saves '+money(-c.saving):'same price')).join('\n')||'No service was returned for both boxes.':'';$('quote-results').hidden=false;}
 $('planner').addEventListener('submit',async event=>{event.preventDefault();refreshCalendar();if(!$('planner').reportValidity())return;$('quote').disabled=true;$('quote-results').hidden=true;lastResult=null;const token=++quoteRequest,input=values();try{const a=quoteParams(input),b=$('compare').checked?quoteParams(input,'B'):null;$('status').textContent='Requesting Box A’s current eligible counter rates…';const boxes=[{box:'A',response:await api('rates',a)}];if(b){$('status').textContent='Requesting Box B’s rates…';boxes.push({box:'B',response:await api('rates',b)});}if(token!==quoteRequest){$('status').textContent='Details changed during lookup. Request fresh rates for this plan.';return;}input.targetDate=$('targetDate').value;lastResult={input,boxes};renderQuotes(lastResult);$('results-title').focus();$('status').textContent='Current comparison ready. Check the returned delivery date and conditions.';}catch(error){
   if(token!==quoteRequest)return;
   if(error.code==='source_input'){

@@ -38,3 +38,16 @@ test('Eastern midnight advances western defaults, including summer, without movi
   assert.equal(mailingDays(new Date('2026-12-05T04:30:00Z'),'America/Halifax').suggested,'2026-12-05');
   assert.equal(nextDay('2026-12-31'),'2027-01-01');
 });
+
+test('an unreturned price cannot produce savings or a tie',()=>{
+  const row=total=>[{code:'R',name:'Regular',total}];
+  for(const prices of [[null,15],[15,null],[null,null],[undefined,13]])
+    assert.equal(comparison(row(prices[0]),row(prices[1]))[0].saving,null);
+  assert.equal(comparison(row(0),row(0))[0].saving,0);
+});
+test('quote and size calculator agree on the combined limit in either orientation',()=>{
+  const atLimit={...input,length:100,width:60,height:40};
+  assert.equal(quoteParams(atLimit).length,'100');
+  assert.throws(()=>quoteParams({...atLimit,height:40.1}),/Box A.*300.2 cm/);
+  assert.throws(()=>quoteParams({...input,lengthB:40.1,widthB:100,heightB:60},'B'),/Box B.*300.2 cm/);
+});

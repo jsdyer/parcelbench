@@ -1,3 +1,4 @@
+import {compare, keys} from './box-model.mjs';
 export const postal = value => String(value).toUpperCase().replace(/\s/g,'');
 export const validPostal = value => /^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z]\d[ABCEGHJ-NPRSTV-Z]\d$/.test(postal(value));
 export function quoteParams(values,box='A') {
@@ -9,6 +10,9 @@ export function quoteParams(values,box='A') {
     if(!Number.isFinite(n)||n<=0||n>(key==='weight'?30:200))throw new Error('Use a weight up to 30 kg and dimensions up to 200 cm.');
     result[key]=String(n);
   }
+  const size = compare(keys.map(key=>Number(result[key])),1);
+  if (size.overLimit)
+    throw new Error('Box '+box+' is too large for ordinary parcel rates. Length plus girth is '+size.combined+' cm. Reduce it to 300 cm or less.');
   return result;
 }
 export function deliveryLabel(date,target) {
@@ -20,7 +24,13 @@ export function rankedQuotes(quotes,target) {
   return [...quotes].sort((a,b)=>(a.total??Infinity)-(b.total??Infinity)).map(q=>({...q,deliveryLabel:deliveryLabel(q.expectedDeliveryDate,target),meetsTarget:q.expectedDeliveryDate&&target?q.expectedDeliveryDate<=target:null}));
 }
 export function comparison(a,b) {
-  return a.map(x=>{const y=b.find(v=>v.code===x.code);return y?{name:x.name,a:x.total,b:y.total,saving:Math.round((x.total-y.total)*100)/100}:null;}).filter(Boolean);
+  return a.flatMap(x=>{
+    const y=b.find(v=>v.code===x.code);
+    if (!y) return [];
+    const priced=Number.isFinite(x.total) && Number.isFinite(y.total);
+    return [{name:x.name, a:x.total, b:y.total,
+      saving:priced ? Math.round((x.total-y.total)*100)/100 : null}];
+  });
 }
 export function hoursText(hours,loaded=false) {
   if(hours===null&&!loaded)return 'Load the published opening hours.';

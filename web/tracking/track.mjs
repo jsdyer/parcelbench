@@ -1,3 +1,5 @@
+import {pickupEvents, scanAdvice} from './pickup.mjs';
+
 const $ = id => document.getElementById(id);
 const key = 'coolcode:parcelbench:tracked:v1';
 const alerts = {
@@ -84,3 +86,13 @@ draw();
 $('saved-section').hidden = false;
 $('track').hidden = false;
 enableInline().catch(()=>{});
+
+const scan = $('scan');
+for (const {label, codes} of pickupEvents) {
+  scan.add(new Option(label, codes[0]));
+}
+scan.add(new Option('Another update', 'other'));
+scan.addEventListener('change', () => {
+  $('scan-advice').textContent = scan.value ? scanAdvice(scan.value) : '';
+});
+$('scan-guide').hidden = false;

@@ -32,6 +32,15 @@ with tempfile.TemporaryDirectory() as temp:
    (ROOT/'browser-checks').mkdir(exist_ok=True);page.screenshot(path=str(ROOT/'browser-checks/desktop.png'),full_page=True);page.set_viewport_size({'width':390,'height':844});assert page.evaluate('document.documentElement.scrollWidth <= innerWidth');page.screenshot(path=str(ROOT/'browser-checks/mobile.png'),full_page=True);assert not errors,errors
    page.goto(f'http://127.0.0.1:{server.server_port}/parcelbench/tracking/')
    page.set_viewport_size({'width':320,'height':800})
+   before=page.evaluate('JSON.stringify(localStorage)')
+   requests=[]
+   page.on('request',lambda request:requests.append(request.url))
+   for code, advice in [('1435','notice gives'),('1703','Wait for a scan'),('1701','was ready'),('other','official tracking')]:
+    page.select_option('#scan',code)
+    assert advice in page.inner_text('#scan-advice')
+   assert page.evaluate('JSON.stringify(localStorage)')==before
+   assert not any('tracking?' in url or 'canadapost' in url for url in requests)
+   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
    page.locator('#number').fill('bad')
    page.locator('#track button[type=submit]').click()
    assert 'direct Canada Post link' in page.locator('#notice').inner_text()

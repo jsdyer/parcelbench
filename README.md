@@ -50,6 +50,10 @@ Save explicitly retains only the form on this device under `coolcode:parcelbench
 
 ## Expand or customize
 
+The [pickup guide](https://coolcode.ca/parcelbench/tracking/#pickup) explains selected [Canada Post scan events](https://www.canadapost-postescanada.ca/info/mc/business/productsservices/developers/messagescodetables.jsf#tracking_scanEvents) reviewed 23 December 2026. The choice stays on the page. A notice, transfer to an outlet and confirmation of availability are separate updates. For example, 1703 and 1701 both use TO_RETAIL but only 1701 confirms readiness at the post office.
+
+To extend the guide, check the tracking scan table and add a label, unique string codes and original advice to `pickupEvents` in `web/tracking/pickup.mjs`. Group only codes with the same meaning. Update the review date here and in the tracking page, then run the checks below and `python3 tests/browser_smoke.py` before publishing.
+
 Edit `web/config.json`: `presets` is an arbitrary list of labeled box dimensions (cm); `example` changes the optional starter form; `gateway` selects your own compatible deployment. The app derives preset buttons from that list and accepts any valid Canadian postal codes, weights up to 30 kg and dimensions up to 200 cm. Those input bounds do not imply every service accepts the parcel. Canada Post decides eligibility. Add a preset beyond the defaults and run the tests/build; no collector or source refresh is needed. API contract changes belong in the shared Worker and its gateway tests before updating the browser. Do not put a credential in config.
 
 ```sh

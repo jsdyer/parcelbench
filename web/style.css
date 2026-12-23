@@ -57,3 +57,8 @@ body[data-holiday-page] #holiday-state { padding-left:0 }
 .tracking li{overflow-wrap:anywhere;margin:.65rem 0}
 .tracking a{text-underline-offset:.2em}
 .tracking [hidden]{display:none!important}
+.tracking #pickup{background:#fffefa;border:1px solid var(--line);padding:clamp(.9rem,3vw,1.5rem);border-radius:.75rem}
+.tracking #pickup h2{margin:0}
+.tracking #scan{display:block;width:100%;max-width:27rem;margin:.25rem 0;min-height:2.75rem}
+.tracking #scan-help,.tracking #pickup>p:last-child{font-size:.9rem;margin:.5rem 0 0}
+.tracking #scan-advice:not(:empty){border-left:.25rem solid var(--accent);background:#edf3ed;padding:.7rem}
